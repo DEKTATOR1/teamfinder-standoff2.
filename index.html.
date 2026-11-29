@@ -1,0 +1,841 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEAMFINDER — Standoff 2</title>
+
+<style>
+:root {
+  --bg: #090811;
+  --panel: #171522;
+  --purple: #8b28ff;
+  --light: #bd4cff;
+  --green: #35df78;
+  --text: #ffffff;
+  --muted: #aaa3bd;
+  --line: #302844;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.wrap {
+  max-width: 1300px;
+  margin: auto;
+  padding: 15px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.logo span {
+  color: var(--light);
+}
+
+nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
+
+.navbtn {
+  background: transparent;
+  border: 0;
+  color: white;
+  padding: 10px;
+}
+
+.navbtn.active {
+  color: var(--light);
+}
+
+.btn {
+  background: linear-gradient(110deg,#7415f5,#b23cff);
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-weight: bold;
+}
+
+.btn:hover {
+  opacity: .85;
+}
+
+.hero {
+  min-height: 230px;
+  margin-top: 15px;
+  border-radius: 15px;
+  background:
+    linear-gradient(110deg,#16052e,#35105c,#090811);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 25px;
+  border: 1px solid #6c2da4;
+}
+
+.hero h1 {
+  font-size: clamp(32px,6vw,60px);
+  margin: 5px;
+  font-weight: 900;
+}
+
+.hero h1 span {
+  color: var(--light);
+}
+
+.hero p {
+  color: #ddd;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 18px;
+  margin-bottom: 15px;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 10px 0 5px;
+  font-size: 13px;
+  color: #c9c1d9;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  background: #0c0b13;
+  border: 1px solid #39314c;
+  border-radius: 9px;
+  color: white;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+.rankgrid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin: 15px 0;
+}
+
+.rank {
+  background: #211b30;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 5px;
+  color: white;
+}
+
+.rank.selected {
+  border-color: var(--light);
+  background: #42166a;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.toolbar select {
+  flex: 1;
+  min-width: 120px;
+}
+
+.players {
+  display: grid;
+  gap: 10px;
+}
+
+.player {
+  background: #211b30;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px;
+  display: grid;
+  grid-template-columns: 45px 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 10px;
+  background: #39264e;
+  object-fit: cover;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 5px;
+}
+
+.offline {
+  background: #777;
+}
+
+.onlineText {
+  color: var(--green);
+}
+
+.offlineText {
+  color: #999;
+}
+
+.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+  gap: 12px;
+}
+
+.item {
+  background: #211b30;
+  border: 1px solid var(--line);
+  padding: 17px;
+  border-radius: 13px;
+}
+
+.price {
+  font-size: 25px;
+  color: var(--light);
+  font-weight: 900;
+  margin: 12px 0;
+}
+
+.warning {
+  background: #392817;
+  color: #ffd18a;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.chat {
+  background: linear-gradient(110deg,#35105c,#171522);
+  padding: 18px;
+  border-radius: 13px;
+  margin-top: 15px;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 20px;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 30px 0;
+}
+
+@media(max-width:850px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:500px) {
+  .player {
+    grid-template-columns: 40px 1fr;
+  }
+  .player .action {
+    grid-column: 2;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">TF <span>TEAMFINDER</span></div>
+
+  <nav>
+    <button class="navbtn active" data-tab="home">Главная</button>
+    <button class="navbtn" data-tab="players">Игроки</button>
+    <button class="navbtn" data-tab="boost">Буст</button>
+    <button class="navbtn" data-tab="market">Голда</button>
+    <button class="navbtn" data-tab="reports">Антискам</button>
+  </nav>
+
+  <a class="btn" href="https://t.me/" target="_blank">
+    Telegram
+  </a>
+</header>
+
+<section class="hero">
+  <h1>STANDOFF <span>2</span></h1>
+  <h1>НАЙДИ СВОЮ КОМАНДУ</h1>
+  <p>Подбери тиммейтов по званию и играй вместе!</p>
+</section>
+
+<div class="main">
+
+<aside>
+<section class="panel">
+<h2>＋ Создай свой профиль</h2>
+
+<form id="profileForm">
+
+<label>Аватарка</label>
+<input type="file" id="avatar" accept="image/*">
+
+<label>Никнейм</label>
+<input id="nick" required maxlength="24">
+
+<label>Игровой ID</label>
+<input id="gameid" required maxlength="40">
+
+<label>Звание</label>
+<select id="rank" required></select>
+
+<label>Режим игры</label>
+<select id="mode">
+<option>Соревновательный</option>
+<option>Союзники</option>
+<option>Любой режим</option>
+</select>
+
+<label>Регион</label>
+<input id="region" placeholder="Россия">
+
+<label>Микрофон</label>
+<select id="mic">
+<option>Есть</option>
+<option>Нет</option>
+<option>Не важно</option>
+</select>
+
+<label>Статус</label>
+<select id="status">
+<option value="online">Онлайн</option>
+<option value="offline">Офлайн</option>
+</select>
+
+<label>О себе</label>
+<textarea id="about" maxlength="150"></textarea>
+
+<br><br>
+<button class="btn" style="width:100%">
+Сохранить профиль
+</button>
+
+</form>
+</section>
+
+<div class="chat">
+<h3>Присоединяйся к Telegram-чату!</h3>
+<p>Общайся и находи новых тиммейтов.</p>
+<a class="btn" href="https://t.me/" target="_blank">
+Перейти в чат
+</a>
+</div>
+</aside>
+
+<main>
+
+<section id="home" class="section active">
+<div class="panel">
+
+<h2>⌕ Найди тиммейтов</h2>
+
+<div class="rankgrid" id="rankGrid"></div>
+
+<div class="toolbar">
+<select id="rankFilter">
+<option value="">Все звания</option>
+</select>
+
+<select id="statusFilter">
+<option value="">Все игроки</option>
+<option value="online">Только онлайн</option>
+<option value="offline">Только офлайн</option>
+</select>
+
+<select id="modeFilter">
+<option value="">Все режимы</option>
+<option>Соревновательный</option>
+<option>Союзники</option>
+<option>Любой режим</option>
+</select>
+</div>
+
+<div class="players" id="playersList"></div>
+
+</div>
+</section>
+
+<section id="players" class="section">
+<div class="panel">
+<h2>Все игроки</h2>
+<div class="players" id="allPlayers"></div>
+</div>
+</section>
+
+<section id="boost" class="section">
+<div class="panel">
+
+<h2>⚡ Буст званий</h2>
+
+<p>Что такое буст?</p>
+
+<p>
+Это услуга, при которой опытный игрок помогает тебе
+продвигаться по званию, играя вместе с тобой в матчах.
+Повышение ранга не гарантируется.
+</p>
+
+<div class="cards">
+
+<div class="item">
+<h3>Буст до Элиты</h3>
+<p>Помощь с продвижением до звания Элита.</p>
+<div class="price">100 голды</div>
+<button class="btn"
+onclick="buyBoost('до Элиты','100 голды')">
+Заказать буст
+</button>
+</div>
+
+<div class="item">
+<h3>Буст до Легенды</h3>
+<p>Помощь с продвижением до звания Легенда.</p>
+<div class="price">250 голды</div>
+<button class="btn"
+onclick="buyBoost('до Легенды','250 голды')">
+Заказать буст
+</button>
+</div>
+
+</div>
+
+<div class="warning">
+Это демонстрационная витрина. Реальные заказы
+и расчёты голдой пока не подключены.
+Не передавай никому пароль от аккаунта.
+</div>
+
+</div>
+</section>
+
+<section id="market" class="section">
+<div class="panel">
+
+<h2>◈ Объявления о голде</h2>
+
+<div class="warning">
+Будь осторожен при сделках. Не передавай пароли,
+коды входа и доступ к игровому аккаунту.
+</div>
+
+<form id="marketForm">
+
+<label>Ник продавца</label>
+<input id="seller" required>
+
+<label>Количество голды</label>
+<input id="amount" type="number" min="1" required>
+
+<label>Цена в рублях</label>
+<input id="goldPrice" type="number" min="1" required>
+
+<label>Игровой ID</label>
+<input id="sellerId" required>
+
+<br><br>
+<button class="btn">Опубликовать объявление</button>
+
+</form>
+
+<div class="cards" id="marketList"></div>
+
+</div>
+</section>
+
+<section id="reports" class="section">
+<div class="panel">
+
+<h2>⚑ Антискам</h2>
+<p>Сообщи о подозрительном игроке.</p>
+
+<form id="reportForm">
+
+<label>ID игрока</label>
+<input id="reportedId" required>
+
+<label>Твой Telegram (необязательно)</label>
+<input id="reportContact">
+
+<label>Что произошло?</label>
+<textarea id="reportText" required maxlength="500"></textarea>
+
+<br><br>
+<button class="btn">Отправить жалобу</button>
+
+</form>
+
+<div class="warning">
+Жалобы проверяются модератором.
+Неподтверждённые обвинения не означают,
+что игрок виновен.
+</div>
+
+<div id="reportsList" class="cards"></div>
+
+</div>
+</section>
+
+</main>
+</div>
+
+<footer>
+TEAMFINDER — сообщество игроков Standoff 2.
+Не связан с разработчиками игры.
+</footer>
+
+</div>
+
+<script>
+const RANKS = [
+'Бронза',
+'Сильвер',
+'Голд',
+'Феникс',
+'Ренджер',
+'Чемпион',
+'Мастер',
+'Элита',
+'Легенда'
+];
+
+const $ = id => document.getElementById(id);
+
+function get(key) {
+  try {
+    return JSON.parse(localStorage.getItem('tf_'+key) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function save(key,data) {
+  localStorage.setItem('tf_'+key,JSON.stringify(data));
+}
+
+let profiles = get('profiles');
+let market = get('market');
+let reports = get('reports');
+let avatarData = '';
+
+RANKS.forEach(rank => {
+  $('rank').add(new Option(rank,rank));
+  $('rankFilter').add(new Option(rank,rank));
+});
+
+$('rankGrid').innerHTML = RANKS.map(rank =>
+  `<button class="rank" data-rank="${rank}">${rank}</button>`
+).join('');
+
+function showMessage(title,message) {
+  alert(title + '\n\n' + message);
+}
+
+function playerCard(p) {
+  return `
+  <article class="player">
+
+    <img class="avatar" src="${p.avatar || ''}"
+    onerror="this.style.display='none'">
+
+    <div>
+      <b>${escapeHTML(p.nick)}</b>
+      <div class="small">ID: ${escapeHTML(p.gameid)}</div>
+      <div class="small">${escapeHTML(p.rank)}</div>
+      <div class="small">
+        ${escapeHTML(p.mode)}
+      </div>
+      <div class="${p.status === 'online' ? 'onlineText':'offlineText'}">
+        <span class="dot ${p.status === 'offline' ? 'offline':''}"></span>
+        ${p.status === 'online' ? 'Онлайн':'Офлайн'}
+      </div>
+    </div>
+
+    <div class="action">
+      <button class="btn"
+      onclick="copyID('${escapeHTML(p.gameid)}')">
+      ID
+      </button>
+    </div>
+
+  </article>`;
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g,c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function renderPlayers() {
+  const rank = $('rankFilter').value;
+  const status = $('statusFilter').value;
+  const mode = $('modeFilter').value;
+
+  const filtered = profiles.filter(p =>
+    (!rank || p.rank === rank) &&
+    (!status || p.status === status) &&
+    (!mode || p.mode === mode)
+  ).sort((a,b) =>
+    (b.status === 'online') - (a.status === 'online')
+  );
+
+  $('playersList').innerHTML = filtered.length
+    ? filtered.map(playerCard).join('')
+    : '<div class="empty">Игроки не найдены.</div>';
+
+  $('allPlayers').innerHTML = [...profiles]
+    .sort((a,b) =>
+      (b.status === 'online') - (a.status === 'online')
+    )
+    .map(playerCard).join('');
+}
+
+async function copyID(id) {
+  try {
+    await navigator.clipboard.writeText(id);
+    showMessage('Готово','ID скопирован');
+  } catch {
+    prompt('Скопируй ID:',id);
+  }
+}
+
+$('avatar').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  if (file.size > 500000) {
+    showMessage('Ошибка','Фото должно быть меньше 500 КБ');
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    avatarData = reader.result;
+  };
+
+  reader.readAsDataURL(file);
+};
+
+$('profileForm').onsubmit = e => {
+  e.preventDefault();
+
+  profiles.unshift({
+    nick:$('nick').value.trim(),
+    gameid:$('gameid').value.trim(),
+    rank:$('rank').value,
+    mode:$('mode').value,
+    region:$('region').value,
+    mic:$('mic').value,
+    status:$('status').value,
+    about:$('about').value,
+    avatar:avatarData
+  });
+
+  try {
+    save('profiles',profiles);
+    e.target.reset();
+    avatarData = '';
+    renderPlayers();
+    showMessage('Готово','Профиль сохранён в этом браузере.');
+  } catch {
+    showMessage('Ошибка','Не удалось сохранить профиль.');
+  }
+};
+
+['rankFilter','statusFilter','modeFilter'].forEach(id => {
+  $(id).onchange = renderPlayers;
+});
+
+$('rankGrid').onclick = e => {
+  const button = e.target.closest('[data-rank]');
+  if (!button) return;
+
+  $('rankFilter').value =
+    $('rankFilter').value === button.dataset.rank
+      ? ''
+      : button.dataset.rank;
+
+  document.querySelectorAll('.rank').forEach(b =>
+    b.classList.toggle(
+      'selected',
+      b.dataset.rank === $('rankFilter').value
+    )
+  );
+
+  renderPlayers();
+};
+
+document.querySelectorAll('[data-tab]').forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll('[data-tab]').forEach(b =>
+      b.classList.toggle('active',b === button)
+    );
+
+    document.querySelectorAll('.section').forEach(section =>
+      section.classList.toggle(
+        'active',
+        section.id === button.dataset.tab
+      )
+    );
+  };
+});
+
+window.buyBoost = (goal,price) => {
+  showMessage(
+    'Заявка на буст',
+    `Выбран буст ${goal}. Стоимость: ${price}. Оплата пока не подключена.`
+  );
+};
+
+$('marketForm').onsubmit = e => {
+  e.preventDefault();
+
+  market.unshift({
+    seller:$('seller').value,
+    amount:$('amount').value,
+    price:$('goldPrice').value,
+    id:$('sellerId').value
+  });
+
+  save('market',market);
+  renderMarket();
+  e.target.reset();
+
+  showMessage('Готово','Объявление добавлено локально.');
+};
+
+function renderMarket() {
+  $('marketList').innerHTML = market.map(m => `
+    <div class="item">
+      <b>${escapeHTML(m.seller)}</b>
+      <p>ID: ${escapeHTML(m.id)}</p>
+      <div class="price">${escapeHTML(m.amount)} голды</div>
+      <b>${escapeHTML(m.price)} ₽</b>
+    </div>
+  `).join('') || '<p class="empty">Объявлений пока нет.</p>';
+}
+
+$('reportForm').onsubmit = e => {
+  e.preventDefault();
+
+  reports.unshift({
+    id:$('reportedId').value,
+    contact:$('reportContact').value,
+    text:$('reportText').value,
+    date:new Date().toLocaleDateString('ru-RU'),
+    status:'На проверке'
+  });
+
+  save('reports',reports);
+  renderReports();
+  e.target.reset();
+
+  showMessage('Жалоба отправлена','Она сохранена локально.');
+};
+
+function renderReports() {
+  $('reportsList').innerHTML = reports.map(r => `
+    <div class="item">
+      <b>ID: ${escapeHTML(r.id)}</b>
+      <p>${escapeHTML(r.text)}</p>
+      <p class="small">${escapeHTML(r.date)} — ${escapeHTML(r.status)}</p>
+    </div>
+  `).join('') || '<p class="empty">Жалоб пока нет.</p>';
+}
+
+renderPlayers();
+renderMarket();
+renderReports();
+</script>
+
+</body>
+</html>
